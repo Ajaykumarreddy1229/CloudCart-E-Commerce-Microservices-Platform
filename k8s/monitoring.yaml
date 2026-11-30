@@ -1,0 +1,39 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cloudcart-services
+  namespace: ecommerce
+  labels: {release: kube-prometheus-stack}
+spec:
+  namespaceSelector:
+    matchNames: [ecommerce]
+  selector:
+    matchLabels: {cloudcart-monitor: "true"}
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cloudcart-alert-rules
+  namespace: ecommerce
+  labels: {release: kube-prometheus-stack}
+spec:
+  groups:
+  - name: cloudcart.rules
+    rules:
+    - alert: CloudCartServiceDown
+      expr: up{namespace="ecommerce"} == 0
+      for: 1m
+      labels: {severity: critical}
+      annotations:
+        summary: CloudCart service is down
+        description: A CloudCart monitoring target is unavailable.
+    - alert: CloudCartPodRestarts
+      expr: increase(kube_pod_container_status_restarts_total{namespace="ecommerce"}[10m]) > 2
+      for: 1m
+      labels: {severity: warning}
+      annotations:
+        summary: CloudCart pod restart detected
