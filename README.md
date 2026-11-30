@@ -8,8 +8,7 @@ CloudCart is a Kubernetes-based e-commerce reference project described in the su
 
 ## Architecture
 
-![alt text](architecture.png)
-
+https://github.com/Ajaykumarreddy1229/CloudCart-E-Commerce-Microservices-Platform/blob/main/architecture-new.png
 ## Services
 
 | Component | Responsibility |
